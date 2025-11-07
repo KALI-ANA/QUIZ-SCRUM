@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Scrum Interativo 🌀</title>
+<style>
+  body {
+    font-family: "Segoe UI", sans-serif;
+    background: #f9fafb;
+    color: #111;
+    margin: 0;
+    padding: 0;
+  }
+  .container {
+    max-width: 700px;
+    margin: 40px auto;
+    background: #fff;
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  }
+  h1 {
+    text-align: center;
+    color: #1e40af;
+  }
+  .question {
+    margin-bottom: 20px;
+  }
+  .options button {
+    display: block;
+    width: 100%;
+    background: #e5e7eb;
+    border: none;
+    border-radius: 8px;
+    padding: 10px;
+    margin: 6px 0;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  .options button:hover {
+    background: #dbeafe;
+  }
+  .options button.correct {
+    background: #22c55e;
+    color: white;
+  }
+  .options button.wrong {
+    background: #ef4444;
+    color: white;
+  }
+  #result {
+    text-align: center;
+    margin-top: 25px;
+    font-size: 20px;
+    font-weight: bold;
+  }
+  #restart {
+    display: block;
+    margin: 25px auto;
+    padding: 10px 20px;
+    font-size: 16px;
+    border: none;
+    background: #1d4ed8;
+    color: white;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Quiz sobre Metodologia Scrum 🌀</h1>
+  <div id="quiz"></div>
+  <div id="result"></div>
+  <button id="restart" style="display:none;">Refazer Quiz</button>
+</div>
+
+<script>
+const questions = [
+  {
+    question: "1. O que significa o termo empirismo dentro do Scrum?",
+    options: [
+      "Seguir apenas planos predefinidos",
+      "Tomar decisões com base em experiências e observações reais",
+      "Prever comportamento da equipe com métricas",
+      "Usar ferramentas automatizadas para medir produtividade"
+    ],
+    answer: 1
+  },
+  {
+    question: "2. Tempo máximo para uma Sprint Review de um Sprint de um mês:",
+    options: ["30 minutos", "2 horas", "4 horas", "8 horas"],
+    answer: 2
+  },
+  {
+    question: "3. Quem define o Sprint Goal (objetivo da Sprint)?",
+    options: [
+      "Product Owner sozinho",
+      "Scrum Master com o cliente",
+      "O time todo — Product Owner, Scrum Master e equipe de desenvolvimento",
+      "Somente a equipe de desenvolvimento"
+    ],
+    answer: 2
+  },
+  {
+    question: "4. O que ocorre se o Product Owner não estiver disponível durante a Sprint?",
+    options: [
+      "Scrum Master assume decisões de produto",
+      "Equipe pausa o trabalho",
+      "Scrum continua, mas prioridades podem ser prejudicadas",
+      "Cliente assume temporariamente o papel"
+    ],
+    answer: 2
+  },
+  {
+    question: "5. O que é o Definition of Done (DoD)?",
+    options: [
+      "Checklist criado pelo Scrum Master",
+      "Lista de tarefas pendentes do Sprint Backlog",
+      "Conjunto de critérios que define quando um item está completo",
+      "Objetivo principal da Sprint"
+    ],
+    answer: 2
+  },
+  {
+    question: "6. Se um item do Sprint Backlog não for concluído até o final da Sprint, o que deve acontecer?",
+    options: [
+      "É automaticamente cancelado",
+      "Retorna ao Product Backlog para reavaliação do Product Owner",
+      "É movido automaticamente para o próximo Sprint",
+      "É revisado pelo Scrum Master antes de continuar"
+    ],
+    answer: 1
+  },
+  {
+    question: "7. Qual é o papel do Scrum Master em relação ao Product Owner?",
+    options: [
+      "Supervisionar suas decisões",
+      "Auxiliar o Product Owner a aplicar práticas ágeis de forma eficaz",
+      "Aprovar o conteúdo do Product Backlog",
+      "Delegar tarefas ao Product Owner"
+    ],
+    answer: 1
+  },
+  {
+    question: "8. Em qual situação o Scrum deve ser adaptado?",
+    options: [
+      "Quando o Scrum Master achar que o time está rápido demais",
+      "Quando houver mudança significativa nas metas do produto ou nos resultados",
+      "Quando o cliente estiver insatisfeito com o tempo de entrega",
+      "Quando a equipe pedir mais reuniões"
+    ],
+    answer: 1
+  },
+  {
+    question: "9. O que acontece durante o Sprint Retrospective se o time identificar um problema sério de comunicação?",
+    options: [
+      "Scrum Master registra e planeja ação de melhoria para o próximo Sprint",
+      "Product Owner decide se o problema é relevante",
+      "A equipe ignora o problema",
+      "A Sprint é cancelada"
+    ],
+    answer: 0
+  },
+  {
+    question: "10. Qual é a principal métrica que o Scrum utiliza para medir progresso?",
+    options: [
+      "Horas trabalhadas",
+      "Velocidade da equipe (velocity)",
+      "Percentual de tarefas concluídas",
+      "Custos de execução"
+    ],
+    answer: 1
+  }
+];
+
+let currentQuestion = 0;
+let score = 0;
+
+const quizDiv = document.getElementById("quiz");
+const resultDiv = document.getElementById("result");
+const restartBtn = document.getElementById("restart");
+
+function loadQuestion() {
+  const q = questions[currentQuestion];
+  quizDiv.innerHTML = `
+    <div class="question"><strong>${q.question}</strong></div>
+    <div class="options">
+      ${q.options.map((opt, i) => `<button onclick="checkAnswer(${i})">${opt}</button>`).join("")}
+    </div>
+  `;
+}
+
+function checkAnswer(selected) {
+  const q = questions[currentQuestion];
+  const buttons = document.querySelectorAll(".options button");
+  buttons.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.answer) btn.classList.add("correct");
+    else if (i === selected) btn.classList.add("wrong");
+  });
+  if (selected === q.answer) {
+    score++;
+    resultDiv.innerHTML = "✅ Resposta correta!";
+  } else {
+    resultDiv.innerHTML = "❌ Resposta incorreta!";
+  }
+  setTimeout(() => {
+    currentQuestion++;
+    if (currentQuestion < questions.length) {
+      resultDiv.innerHTML = "";
+      loadQuestion();
+    } else {
+      showResult();
+    }
+  }, 1200);
+}
+
+function showResult() {
+  quizDiv.innerHTML = "";
+  resultDiv.innerHTML = `🎯 Você acertou <strong>${score}</strong> de <strong>${questions.length}</strong> perguntas!`;
+  restartBtn.style.display = "block";
+}
+
+restartBtn.addEventListener("click", () => {
+  currentQuestion = 0;
+  score = 0;
+  restartBtn.style.display = "none";
+  resultDiv.innerHTML = "";
+  loadQuestion();
+});
+
+loadQuestion();
+</script>
+</body>
+</html>
